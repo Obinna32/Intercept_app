@@ -1,0 +1,40 @@
+<!-- templates/meals/order_history.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order History{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Your Order History</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if orders %}
+        <div class="order-history-list">
+            {% for order in orders %}
+            <div class="order-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <h4>Order #{{ order.id }} ({{ order.placed_at|date:"M d, Y h:i A" }})</h4>
+                <p><strong>Vendor:</strong> {{ order.vendor.name }}</p>
+                <p><strong>Total Amount:</strong> &#8358;{{ order.total_amount|floatformat:2 }}</p>
+                <p><strong>Status:</strong> <span style="font-weight: bold; color: {% if order.status == 'delivered' %}green{% elif order.status == 'cancelled' %}red{% else %}orange{% endif %};">{{ order.status|upper }}</span></p>
+                <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+                
+                <h5>Items:</h5>
+                <ul style="list-style: none; padding-left: 1rem;">
+                    {% for item in order.items.all %}
+                        <li>- {{ item.quantity }}x {{ item.meal.name }} (&#8358;{{ item.price_at_order|floatformat:2 }} each)</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">You haven't placed any meal orders yet.</div>
+    {% endif %}
+    <p style="margin-top: 2rem;"><a href="{% url 'vendor_list' %}">Back to Vendors</a></p>
+</div>
+{% endblock %}

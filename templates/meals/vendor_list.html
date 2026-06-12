@@ -1,0 +1,32 @@
+<!-- templates/meals/vendor_list.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Hot Meals{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Order Hot Meals</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    <p>Select a vendor to view their menu and place an order.</p>
+
+    <div class="vendor-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+        {% for vendor in vendors %}
+        <div class="vendor-card" style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            <div style="padding: 1rem;">
+                <h3>{{ vendor.name }}</h3>
+                <p>{{ vendor.description }}</p>
+                <p><small>Serves: {{ vendor.university|default:"All Universities" }}</small></p>
+                <a href="{% url 'vendor_menu' pk=vendor.pk %}" class="btn btn-primary btn-sm">View Menu</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No verified vendors available for your university yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

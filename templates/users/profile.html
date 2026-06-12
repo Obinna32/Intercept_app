@@ -1,0 +1,75 @@
+<!-- templates/users/profile.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>My Profile - {{ request.user.username }}</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <h3>Account Details</h3>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in user_form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <p class="text-danger">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Update Account</button>
+    </form>
+
+    {% if request.user.user_type == 'student' %}
+        {% if student_form %}
+            <h3 style="margin-top: 2rem;">Student Profile</h3>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in student_form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="text-danger">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" name="student_submit" class="btn btn-primary">Update Student Profile</button>
+            </form>
+        {% endif %}
+
+        {% if health_form %}
+            <h3 style="margin-top: 2rem;">Health Profile</h3>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in health_form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="text-danger">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" name="health_submit" class="btn btn-primary">Update Health Profile</button>
+            </form>
+        {% else %}
+            <p style="margin-top: 1rem;">No health profile found. Please add one for personalized warnings.</p>
+            {# You might add a link/button to create a new health profile if not exist #}
+        {% endif %}
+    {% elif request.user.user_type == 'link' %}
+        <h3 style="margin-top: 2rem;">Link Agent Status</h3>
+        <p>You are registered as a Link Delivery Agent.</p>
+        <p><a href="{% url 'link_dashboard' %}" class="btn btn-info">Go to Link Dashboard</a></p>
+    {% endif %}
+
+</div>
+{% endblock %}

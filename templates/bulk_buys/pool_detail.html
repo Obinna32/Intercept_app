@@ -1,0 +1,91 @@
+<!-- templates/bulk_buys/pool_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pool Details: {{ pool.product.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="margin-bottom: 1.5rem;">{{ pool.product.name }} Bulk Buy Pool</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="pool-summary" style="background-color: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border: 1px solid #eee;">
+        <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+            {% if pool.product.image %}
+                <img src="{{ pool.product.image.url }}" alt="{{ pool.product.name }}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px; margin-right: 1.5rem;">
+            {% else %}
+                <img src="{% static 'images/placeholder_bulk.png' %}" alt="Placeholder" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px; margin-right: 1.5rem;">
+            {% endif %}
+            <div>
+                <h3>{{ pool.product.name }}</h3>
+                <p>{{ pool.product.description }}</p>
+            </div>
+        </div>
+
+        <p><strong>Creator:</strong> {{ pool.creator.username }}</p>
+        <p><strong>Target Quantity:</strong> {{ pool.target_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }} (&#8358;{{ pool.target_amount|floatformat:2 }})</p>
+        <p><strong>Current Quantity:</strong> {{ pool.current_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }} (&#8358;{{ pool.current_amount|floatformat:2 }})</p>
+        <p><strong>Remaining:</strong> {{ remaining_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }} (&#8358;{{ remaining_amount|floatformat:2 }})</p>
+        <p><strong>Delivery Location:</strong> {{ pool.delivery_location }}</p>
+        <p><strong>Status:</strong> 
+            <strong>
+            {% if pool.is_fulfilled %}
+                <span style="color: green;">FULFILLED</span> (on {{ pool.fulfilled_at|date:"M d, Y" }})
+            {% elif pool.is_active %}
+                <span style="color: orange;">ACTIVE</span>
+            {% else %}
+                <span style="color: red;">INACTIVE</span>
+            {% endif %}
+            </strong>
+        </p>
+    </div>
+
+    {% if pool.is_active and request.user != pool.creator %}
+    <div class="contribution-section" style="margin-bottom: 2rem;">
+        <h3>Contribute to this Pool</h3>
+        <form method="post" action="{% url 'bulk_pool_contribute' pk=pool.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ contribution_form.quantity_to_contribute.id_for_label }}">
+                    {{ contribution_form.quantity_to_contribute.label }} (Max: {{ remaining_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }})
+                </label>
+                {{ contribution_form.quantity_to_contribute }}
+                {% for error in contribution_form.quantity_to_contribute.errors %}
+                    <p class="text-danger">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">Contribute (Simulated OPay)</button>
+        </form>
+    </div>
+    {% elif request.user == pool.creator %}
+        <div class="alert alert-info">You are the creator of this pool.</div>
+    {% else %}
+        <div class="alert alert-info">This pool is not currently accepting contributions.</div>
+    {% endif %}
+
+    <div class="contributions-list">
+        <h3>Recent Contributions</h3>
+        {% if contributions %}
+            <ul style="list-style: none; padding: 0;">
+            {% for contribution in contributions %}
+                <li style="background-color: #fff; border: 1px solid #eee; padding: 0.8rem; margin-bottom: 0.5rem; border-radius: 4px;">
+                    <strong>{{ contribution.contributor.username }}</strong> contributed 
+                    {{ contribution.quantity_contributed|floatformat:2 }} {{ pool.product.unit_of_measure }} 
+                    (&#8358;{{ contribution.amount_contributed|floatformat:2 }}) on 
+                    {{ contribution.contributed_at|date:"M d, Y h:i A" }}
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No contributions to this pool yet.</p>
+        {% endif %}
+    </div>
+    
+    <p style="margin-top: 2rem;"><a href="{% url 'bulk_pool_list' %}">Back to Bulk Buy Pools</a></p>
+</div>
+{% endblock %}

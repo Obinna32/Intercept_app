@@ -1,0 +1,60 @@
+<!-- templates/meals/checkout.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Checkout - Confirm Order</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if cart_items %}
+        <div style="background-color: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border: 1px solid #eee;">
+            <h3>Order Summary</h3>
+            <p><strong>Vendor:</strong> {{ vendor.name }}</p>
+            <p><strong>Delivery Address:</strong> {{ delivery_address }}</p>
+            
+            <table class="table" style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+                        <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Item</th>
+                        <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Price</th>
+                        <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Quantity</th>
+                        <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">{{ item.name }}</td>
+                        <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">&#8358;{{ item.price|floatformat:2 }}</td>
+                        <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">{{ item.quantity }}</td>
+                        <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">&#8358;{{ item.price|mul:item.quantity|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="padding: 0.8rem; border: 1px solid #ddd; text-align: right;"><strong>Total:</strong></td>
+                        <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;"><strong>&#8358;{{ total_price|floatformat:2 }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <form method="post" action="{% url 'checkout' %}">
+            {% csrf_token %}
+            <p>By clicking "Confirm & Pay", you agree to the simulated OPay payment for &#8358;{{ total_price|floatformat:2 }}.</p>
+            <button type="submit" class="btn btn-primary" style="margin-right: 1rem;">Confirm & Pay (Simulated OPay)</button>
+            <a href="{% url 'view_cart' %}" class="btn" style="background-color: #6c757d;">Back to Cart</a>
+        </form>
+    {% else %}
+        <div class="alert alert-info">Your cart is empty. <a href="{% url 'vendor_list' %}">Start ordering now!</a></div>
+    {% endif %}
+</div>
+{% endblock %}

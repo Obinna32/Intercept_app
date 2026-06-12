@@ -1,0 +1,35 @@
+<!-- templates/bulk_buys/product_list.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk Products{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Available Bulk Products</h2>
+    <p>Browse products to start a new pool or join an existing one.</p>
+    
+    <a href="{% url 'bulk_pool_list' %}" class="btn btn-primary" style="margin-bottom: 1rem;">View Active Pools</a>
+    <a href="{% url 'bulk_pool_create' %}" class="btn btn-primary" style="margin-bottom: 1rem;">Create New Pool</a>
+
+    <div class="product-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+        {% for product in products %}
+        <div class="product-card" style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 180px; object-fit: cover;">
+            {% else %}
+            <img src="{% static 'images/placeholder_bulk.png' %}" alt="Placeholder" style="width: 100%; height: 180px; object-fit: cover;">
+            {% endif %}
+            <div style="padding: 1rem;">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description }}</p>
+                <p><strong>Price:</strong> &#8358;{{ product.current_wholesale_price_per_unit|floatformat:2 }} / {{ product.unit_of_measure }}</p>
+                <a href="{% url 'bulk_pool_create' %}?product={{ product.id }}" class="btn btn-primary btn-sm">Start a Pool for This</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No bulk products available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

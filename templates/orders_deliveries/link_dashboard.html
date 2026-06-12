@@ -1,0 +1,81 @@
+<!-- templates/orders_deliveries/link_dashboard.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Link Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Link Delivery Dashboard - Welcome, {{ request.user.username }}!</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <h3 style="margin-top: 2rem;">Available Tasks</h3>
+    {% if available_tasks %}
+        <div class="task-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for task in available_tasks %}
+            <div class="task-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <h4>Order #{{ task.order.id }} ({{ task.order.order_type|capfirst }} Delivery)</h4>
+                <p>Pickup: <strong>{{ task.pickup_location }}</strong></p>
+                <p>Deliver to: <strong>{{ task.delivery_location }}</strong></p>
+                <p>Fee: &#8358;{{ task.fee|floatformat:2 }}</p>
+                <form action="{% url 'link_accept_task' pk=task.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">Accept Task</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No unassigned tasks available right now.</div>
+    {% endif %}
+
+    <h3 style="margin-top: 2rem;">My Active Tasks</h3>
+    {% if my_active_tasks %}
+        <div class="task-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for task in my_active_tasks %}
+            <div class="task-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <h4>Order #{{ task.order.id }} ({{ task.order.order_type|capfirst }} Delivery)</h4>
+                <p>Status: <strong style="color: orange;">{{ task.status|upper }}</strong></p>
+                <p>Pickup: <strong>{{ task.pickup_location }}</strong></p>
+                <p>Deliver to: <strong>{{ task.delivery_location }}</strong></p>
+                <p>Fee: &#8358;{{ task.fee|floatformat:2 }}</p>
+                
+                {% if task.status == 'assigned' %}
+                <form action="{% url 'link_pickup_task' pk=task.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">Mark as Picked Up</button>
+                </form>
+                {% elif task.status == 'picked_up' or task.status == 'in_transit' %}
+                <form action="{% url 'link_complete_task' pk=task.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm">Mark as Completed</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">You have no active tasks.</div>
+    {% endif %}
+
+    <h3 style="margin-top: 2rem;">My Completed Tasks</h3>
+    {% if my_completed_tasks %}
+        <div class="task-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for task in my_completed_tasks %}
+            <div class="task-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                <h4>Order #{{ task.order.id }} ({{ task.order.order_type|capfirst }} Delivery)</h4>
+                <p>Status: <strong style="color: green;">COMPLETED</strong></p>
+                <p>Fee Earned: &#8358;{{ task.fee|floatformat:2 }}</p>
+                <p>Completed on: {{ task.completed_at|date:"M d, Y h:i A" }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">You haven't completed any tasks yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

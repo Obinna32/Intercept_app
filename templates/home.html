@@ -1,0 +1,30 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Intercept{% endblock %}
+
+{% block content %}
+<div class="container text-center">
+    <h1>Welcome, {{ user.username }}!</h1>
+    <p class="lead">Your Campus Meal & Health Co-op.</p>
+    
+    <div class="row" style="display: flex; justify-content: space-around; margin-top: 3rem;">
+        <div class="col-md-6 card" style="width: 45%; padding: 2rem; border: 1px solid #eee; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+            <img src="{% static 'images/cook_icon.png' %}" alt="Cook Icon" style="width: 80px; height: 80px; margin-bottom: 1rem;">
+            <h2>I Want to Cook</h2>
+            <p>Pool money with others to buy raw foodstuffs at wholesale prices.</p>
+            <a href="{% url 'bulk_pool_list' %}" class="btn btn-primary">Explore Bulk Buys</a>
+        </div>
+        
+        <div class="col-md-6 card" style="width: 45%; padding: 2rem; border: 1px solid #eee; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+            <img src="{% static 'images/eat_icon.png' %}" alt="Eat Icon" style="width: 80px; height: 80px; margin-bottom: 1rem;">
+            <h2>I Want to Eat Now</h2>
+            <p>Get discounted hot meals from campus vendors.</p>
+            <a href="{% url 'vendor_list' %}" class="btn btn-primary">Order Hot Meals</a> {# Placeholder link #}
+        </div>
+    </div>
+    
+    <p style="margin-top: 2rem;">Not a student? Join as a <a href="#">Link Delivery Agent</a>.</p> {# Placeholder link #}
+</div>
+{% endblock %}

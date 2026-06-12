@@ -1,0 +1,86 @@
+<!-- templates/meals/cart.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Your Cart</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if cart_items %}
+        <p class="lead">Ordering from: <strong>{{ current_vendor.name }}</strong></p>
+
+        {% if health_warnings %}
+        <div class="alert alert-danger" style="margin-bottom: 1.5rem;">
+            <p><strong>Therapeutic Wallet Warnings:</strong></p>
+            <ul style="margin-left: 1.5rem;">
+            {% for warning in health_warnings %}
+                <li><strong>{{ warning.meal_name }}:</strong>
+                    <ul>
+                    {% for msg in warning.warnings %}
+                        <li>- {{ msg }}</li>
+                    {% endfor %}
+                    </ul>
+                </li>
+            {% endfor %}
+            </ul>
+            <p>Consider reviewing your selections or checking your <a href="#">health profile</a>.</p>
+        </div>
+        {% endif %}
+
+        <table class="table" style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem;">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Item</th>
+                    <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Price</th>
+                    <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Quantity</th>
+                    <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Subtotal</th>
+                    <th style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">
+                        {% if item.image_url %}
+                            <img src="{{ item.image_url }}" alt="{{ item.name }}" style="width: 50px; height: 50px; object-fit: cover; margin-right: 10px; vertical-align: middle;">
+                        {% endif %}
+                        {{ item.name }}
+                    </td>
+                    <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">&#8358;{{ item.price|floatformat:2 }}</td>
+                    <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">
+                        <form action="{% url 'update_cart_item' meal_id=item.meal_id %}" method="post" style="display: inline-block;">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="0" style="width: 60px; padding: 0.3rem; border: 1px solid #ccc; border-radius: 4px;">
+                            <button type="submit" class="btn btn-sm" style="background-color: #6c757d; margin-left: 5px;">Update</button>
+                        </form>
+                    </td>
+                    <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">&#8358;{{ item.subtotal|floatformat:2 }}</td>
+                    <td style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;">
+                        <a href="{% url 'remove_from_cart' meal_id=item.meal_id %}" class="btn btn-sm" style="background-color: #dc3545;">Remove</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" style="padding: 0.8rem; border: 1px solid #ddd; text-align: right;"><strong>Total:</strong></td>
+                    <td colspan="2" style="padding: 0.8rem; border: 1px solid #ddd; text-align: left;"><strong>&#8358;{{ total_price|floatformat:2 }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+        <div style="display: flex; justify-content: space-between;">
+            <a href="{% if current_vendor %}{% url 'vendor_menu' pk=current_vendor.pk %}{% else %}{% url 'vendor_list' %}{% endif %}" class="btn">Continue Shopping</a>
+            <a href="{% url 'checkout' %}" class="btn btn-primary">Proceed to Checkout</a>
+        </div>
+    {% else %}
+        <div class="alert alert-info">Your cart is empty. <a href="{% url 'vendor_list' %}">Start ordering now!</a></div>
+    {% endif %}
+</div>
+{% endblock %}

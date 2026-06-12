@@ -1,0 +1,60 @@
+<!-- templates/bulk_buys/pool_list.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk Buy Pools{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Bulk Buy Pools</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'bulk_pool_create' %}" class="btn btn-primary">Create New Pool</a>
+        <a href="{% url 'bulk_product_list' %}" class="btn">Browse Products</a>
+    </div>
+
+    <h3>Your Pools</h3>
+    {% if my_pools %}
+        <div class="pool-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for pool in my_pools %}
+                <div class="pool-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <h4>{{ pool.product.name }} Pool</h4>
+                    <p>Created by: You</p>
+                    <p>Target: {{ pool.target_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }} (&#8358;{{ pool.target_amount|floatformat:2 }})</p>
+                    <p>Current: {{ pool.current_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }} (&#8358;{{ pool.current_amount|floatformat:2 }})</p>
+                     {# Simple percentage display #}
+                    <p>Delivery: {{ pool.delivery_location }}</p>
+                    <p>Status: <strong>{% if pool.is_fulfilled %}Fulfilled{% elif pool.is_active %}Active{% else %}Inactive{% endif %}</strong></p>
+                    <a href="{% url 'bulk_pool_detail' pk=pool.pk %}" class="btn btn-primary btn-sm">View Details</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>You haven't created any pools yet.</p>
+    {% endif %}
+
+    <h3 style="margin-top: 2rem;">Other Active Pools to Join</h3>
+    {% if active_pools %}
+        <div class="pool-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for pool in active_pools %}
+                <div class="pool-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <h4>{{ pool.product.name }} Pool</h4>
+                    <p>Created by: {{ pool.creator.username }}</p>
+                    <p>Target: {{ pool.target_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }} (&#8358;{{ pool.target_amount|floatformat:2 }})</p>
+                    <p>Current: {{ pool.current_quantity|floatformat:2 }} {{ pool.product.unit_of_measure }} (&#8358;{{ pool.current_amount|floatformat:2 }})</p>
+                    
+                    <p>Delivery: {{ pool.delivery_location }}</p>
+                    <a href="{% url 'bulk_pool_detail' pk=pool.pk %}" class="btn btn-primary btn-sm">Contribute to this Pool</a> {# Placeholder for future #}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No other active pools to join right now. Why not <a href="{% url 'bulk_pool_create' %}">create one</a>?</p>
+    {% endif %}
+</div>
+{% endblock %}
